@@ -24,12 +24,47 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
-      - name: Exercise the summary with synthetic logs
+      - name: Prepare synthetic build logs
         shell: bash
         run: |
+          mkdir "job logs"
           printf 'error C100\n' > before.log
-          printf 'error C100\nerror C101\n' > after.log
-          python logcue_ci.py after.log --baseline before.log --markdown >> "$GITHUB_STEP_SUMMARY"
+          printf 'error C100\nerror C101\n' > "job logs/after.log"
+          printf 'error C101\n' > second.log
+      - uses: ./
+        id: logs
+        with:
+          logs: |
+            job logs/after.log
+            second.log
+          baseline: before.log
+          limit: '1'
+      - name: Check complete totals even with one displayed row
+        shell: bash
+        env:
+          LINES: ${{ steps.logs.outputs.keyword-lines }}
+          GROUPS_TOTAL: ${{ steps.logs.outputs.groups }}
+          NEW_TOTAL: ${{ steps.logs.outputs.new-groups }}
+        run: |
+          test "$LINES" = 3
+          test "$GROUPS_TOTAL" = 2
+          test "$NEW_TOTAL" = 1
+      - name: Exercise the optional regression gate
+        id: gate
+        continue-on-error: true
+        uses: ./
+        with:
+          logs: second.log
+          baseline: before.log
+          fail-on-new: 'true'
+      - name: Verify that a new group failed the fixture step
+        shell: bash
+        env:
+          RESULT: ${{ steps.gate.outcome }}
+          NEW_TOTAL: ${{ steps.gate.outputs.new-groups }}
+        run: |
+          test "$RESULT" = failure
+          test "$NEW_TOTAL" = 1
       - name: Install and smoke-test away from the source tree
         shell: bash
         run: |

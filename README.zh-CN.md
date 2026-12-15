@@ -4,11 +4,31 @@
 
 在 Python 3.10 及以上版本运行，无需第三方包。请把同一版本的 logcue.py 和 logcue_ci.py 放在一起。
 
+## GitHub Actions
+
+在构建步骤中把日志写到工作区，再把下面的步骤加到同一任务。运行环境要有名为 python 的 Python 3.10 或更新版本。无需安装 Python 包、提供令牌或上传日志。需要固定版本时可把标签替换成已核对的完整提交哈希。
+
+~~~yaml
+- name: Summarize failed build
+  if: failure()
+  id: summary
+  uses: zhouzhidong3-hash/logcue-local@v0.5.0
+  with:
+    logs: |
+      build/compile.log
+      build/test.log
+    limit: '10'
+~~~
+
+每行一个工作区相对路径，不展开通配符，只填写实际存在的文件。生成的任务摘要不含路径、日志原文或哈希。工作流配置和运行器诊断仍可能显示路径。保留原构建退出状态。
+
+如需每次构建都比较，去掉 if 条件，用 baseline 逐行列出提前准备好的历史日志。工具不会下载历史记录。fail-on-new 设为 'true' 时仅新增分组触发失败，已有分组次数增加不触发。输入无效也会令步骤失败。limit 可设为 1 到 500，默认 20。encoding 支持 utf-8、gb18030、cp1252。输出 keyword-lines 和 groups 包含被截断的行和分组。没有基线时 new-groups 为空。
+
 ## 安装为命令行工具
 
 在新的 Python 3.10 或更高版本虚拟环境中运行。安装后可在任意目录调用命令。已解压源码时也可在项目根目录运行 python -m pip install .。下文的脚本示例在源码目录中执行。
 
-    python -m pip install "https://github.com/zhouzhidong3-hash/logcue-local/archive/refs/tags/v0.4.0.zip"
+    python -m pip install "https://github.com/zhouzhidong3-hash/logcue-local/archive/refs/tags/v0.5.0.zip"
     logcue --help
     logcue-ci --help
 

@@ -6,11 +6,31 @@ Find a failure in a long build log, then show the surrounding lines only if the 
 
 [中文说明](README.zh-CN.md) · [Test runs](../../actions/workflows/tests.yml)
 
+## GitHub Actions
+
+Save log files during the build, then put this step in the same job. The runner needs Python 3.10+ on PATH as python. No pip install, API token, cloud service or artifact upload is required. For reproducible builds pin a reviewed full commit SHA instead of a version tag.
+
+~~~yaml
+- name: Summarize failed build
+  if: failure()
+  id: summary
+  uses: zhouzhidong3-hash/logcue-local@v0.5.0
+  with:
+    logs: |
+      build/compile.log
+      build/test.log
+    limit: '10'
+~~~
+
+Paths are literal, relative to the workspace, one per line. Provide only files that exist. The action reads local files and appends a Markdown table to the job summary. It does not fetch previous builds. Filenames, raw lines and hashes are omitted from the table. Workflow configuration and runner diagnostics can still reveal input paths. Use trusted paths and retain the build's own failure status.
+
+For comparison on successful builds too, remove the condition and add a baseline input listing previous files. Set fail-on-new to 'true' to fail on new groups only. An increase in an existing group does not trigger this gate. Invalid files, encodings or limits fail the step. Limit is 1–500, default 20. Use encoding utf-8, gb18030 or cp1252. The outputs keyword-lines and groups include rows hidden by the limit. The new-groups output is empty when no baseline was provided.
+
 ## Install the commands
 
 Use a fresh Python 3.10+ virtual environment. Once installed, the commands work outside the repository. From an extracted release, use python -m pip install . instead. Script examples below assume the source directory.
 
-    python -m pip install "https://github.com/zhouzhidong3-hash/logcue-local/archive/refs/tags/v0.4.0.zip"
+    python -m pip install "https://github.com/zhouzhidong3-hash/logcue-local/archive/refs/tags/v0.5.0.zip"
     logcue --help
     logcue-ci --help
 

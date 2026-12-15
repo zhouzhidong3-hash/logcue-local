@@ -1,0 +1,45 @@
+name: Logcue build comparison
+description: Group repeated diagnostics across local build logs without copying log text into the job summary.
+inputs:
+  logs:
+    description: Current workspace-relative log paths, one per line.
+    required: true
+  baseline:
+    description: Optional prior log paths, one per line.
+    default: ''
+  encoding:
+    description: Use utf-8, gb18030 or cp1252.
+    default: utf-8
+  limit:
+    description: Maximum number of groups to display, from 1 to 500.
+    default: '20'
+  fail-on-new:
+    description: Set to true to fail on new groups. Requires a baseline.
+    default: 'false'
+outputs:
+  keyword-lines:
+    description: Total lines containing a diagnostic keyword.
+    value: ${{ steps.compare.outputs.keyword-lines }}
+  groups:
+    description: Distinct matching groups in current logs, including hidden rows.
+    value: ${{ steps.compare.outputs.groups }}
+  new-groups:
+    description: Groups missing from the baseline. Empty without a baseline.
+    value: ${{ steps.compare.outputs.new-groups }}
+runs:
+  using: composite
+  steps:
+    - id: compare
+      shell: python -I -S {0}
+      env:
+        LOGCUE_LOGS: ${{ inputs.logs }}
+        LOGCUE_BASELINE: ${{ inputs.baseline }}
+        LOGCUE_ENCODING: ${{ inputs.encoding }}
+        LOGCUE_LIMIT: ${{ inputs.limit }}
+        LOGCUE_FAIL: ${{ inputs.fail-on-new }}
+      run: |
+        import os
+        import sys
+        sys.path.insert(0, os.environ["GITHUB_ACTION_PATH"])
+        from logcue_action import main
+        sys.exit(main())
