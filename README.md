@@ -6,6 +6,28 @@ Find a failure in a long build log, then show the surrounding lines only if the 
 
 [中文说明](README.zh-CN.md) · [Test runs](../../actions/workflows/tests.yml)
 
+## Try two builds without installing anything
+
+[Download logcue.pyz](https://github.com/zhouzhidong3-hash/logcue-local/releases/download/v0.5.0/logcue.pyz) (13 KB, Python 3.10+). Run this in the folder containing the file. The demo uses temporary synthetic logs, needs no network access and reads no project files.
+
+    python logcue.pyz demo
+
+Both jobs report C101 for the first time. The existing C100 still appears once. The table points to the first occurrence without exposing either log line.
+
+| Change | Category | Previous | Current | First occurrence |
+| --- | --- | ---: | ---: | --- |
+| new | compiler | 0 | 2 | File 1, line 2 |
+| unchanged | compiler | 1 | 1 | File 1, line 1 |
+
+Use your own logs locally. Replace the sample filenames. The scan command includes excerpts unless you pass --counts-only.
+
+    python logcue.pyz compare current.log --baseline prior.log --markdown
+    python logcue.pyz scan current.log --counts-only
+
+The archive contains the two v0.5.0 scripts, MIT license and a separate launcher. See the [launcher source and build recipe](https://github.com/zhouzhidong3-hash/logcue-local/tree/8e5fd1cd1bb71d128888248c01f09a1af6f1f7f0). Inspect it as a ZIP or run python build_portable.py in that checkout to reproduce the archive. Line endings are normalized to LF.
+
+SHA-256 `968eb9e5d60261750dab0f88070db0cb66815d0d14057a1f689981ec90a341b5`
+
 ## GitHub Actions
 
 Save log files during the build, then put this step in the same job. The runner needs Python 3.10+ on PATH as python. No pip install, API token, cloud service or artifact upload is required. For reproducible builds pin a reviewed full commit SHA instead of a version tag.

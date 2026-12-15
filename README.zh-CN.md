@@ -2,7 +2,29 @@
 
 [用中文或英文反馈问题](https://github.com/zhouzhidong3-hash/logcue-local/issues/new?template=report.yml)。反馈内容会公开，请使用合成示例，去掉私人文件、路径和账号信息。
 
-在 Python 3.10 及以上版本运行，无需第三方包。请把同一版本的 logcue.py 和 logcue_ci.py 放在一起。
+在 Python 3.10 及以上版本运行，无需第三方包。直接运行源码时，请把同一版本的 logcue.py 和 logcue_ci.py 放在一起。
+
+## 单文件试用
+
+[下载 logcue.pyz](https://github.com/zhouzhidong3-hash/logcue-local/releases/download/v0.5.0/logcue.pyz)（13 KB）。已有 Python 3.10 或更新版本即可。在文件所在目录运行以下命令，演示只用临时合成日志，不读取项目文件，也不联网。
+
+    python logcue.pyz demo
+
+两个任务都出现了新错误 C101，原来的 C100 仍出现一次。表格指出首次出现的位置，省略日志原文。
+
+| 变化 | 类别 | 上次 | 本次 | 首次出现 |
+| --- | --- | ---: | ---: | --- |
+| 新增 | 编译 | 0 | 2 | 文件 1 第 2 行 |
+| 不变 | 编译 | 1 | 1 | 文件 1 第 1 行 |
+
+本地使用时，把文件名替换成自己的日志。scan 默认包含原文片段，仅查看统计时请保留 --counts-only。
+
+    python logcue.pyz compare current.log --baseline prior.log --markdown
+    python logcue.pyz scan current.log --counts-only
+
+文件可按 ZIP 查看，包含 v0.5.0 的两个脚本、MIT 许可和另加的启动脚本。要复现该文件，请在[构建脚本所在提交](https://github.com/zhouzhidong3-hash/logcue-local/tree/8e5fd1cd1bb71d128888248c01f09a1af6f1f7f0)中运行 python build_portable.py。换行符统一为 LF。
+
+SHA-256 `968eb9e5d60261750dab0f88070db0cb66815d0d14057a1f689981ec90a341b5`
 
 ## GitHub Actions
 
