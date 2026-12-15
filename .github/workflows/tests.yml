@@ -30,3 +30,12 @@ jobs:
           printf 'error C100\n' > before.log
           printf 'error C100\nerror C101\n' > after.log
           python logcue_ci.py after.log --baseline before.log --markdown >> "$GITHUB_STEP_SUMMARY"
+      - name: Install and smoke-test away from the source tree
+        shell: bash
+        run: |
+          python -m pip install .
+          cd "$(mktemp -d)"
+          logcue --help
+          logcue-ci --help
+          printf "error C123\n" > one.log
+          logcue-ci one.log --markdown

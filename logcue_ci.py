@@ -7,7 +7,10 @@ from pathlib import Path
 import re
 import sys
 
-from logcue import CLEAN_RUST, ERROR
+if __package__:
+    from .logcue import CLEAN_RUST, ERROR
+else:
+    from logcue import CLEAN_RUST, ERROR
 
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 UTC = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z\s+")

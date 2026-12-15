@@ -4,6 +4,14 @@
 
 在 Python 3.10 及以上版本运行，无需第三方包。请把同一版本的 logcue.py 和 logcue_ci.py 放在一起。
 
+## 安装为命令行工具
+
+在新的 Python 3.10 或更高版本虚拟环境中运行。安装后可在任意目录调用命令。已解压源码时也可在项目根目录运行 python -m pip install .。下文的脚本示例在源码目录中执行。
+
+    python -m pip install "https://github.com/zhouzhidong3-hash/logcue-local/archive/refs/tags/v0.4.0.zip"
+    logcue --help
+    logcue-ci --help
+
 ## 多份日志合并
 
     python logcue_ci.py linux.log windows.log --markdown

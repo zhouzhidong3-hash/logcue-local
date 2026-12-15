@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "logcue-local"
+version = "0.4.0"
+description = "Compare build logs and verify source context without uploading logs."
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/zhouzhidong3-hash/logcue-local"
+Issues = "https://github.com/zhouzhidong3-hash/logcue-local/issues"
+
+[project.scripts]
+logcue = "logcue_local.logcue:main"
+logcue-ci = "logcue_local.logcue_ci:main"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["logcue.py", "logcue_ci.py"]
+
+[tool.hatch.build.targets.wheel.sources]
+"" = "logcue_local"
+
+[tool.hatch.build.targets.sdist]
+only-include = ["logcue.py", "logcue_ci.py", "pyproject.toml", "LICENSE", "README.md", "README.zh-CN.md"]

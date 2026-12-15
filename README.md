@@ -6,6 +6,14 @@ Find a failure in a long build log, then show the surrounding lines only if the 
 
 [中文说明](README.zh-CN.md) · [Test runs](../../actions/workflows/tests.yml)
 
+## Install the commands
+
+Use a fresh Python 3.10+ virtual environment. Once installed, the commands work outside the repository. From an extracted release, use python -m pip install . instead. Script examples below assume the source directory.
+
+    python -m pip install "https://github.com/zhouzhidong3-hash/logcue-local/archive/refs/tags/v0.4.0.zip"
+    logcue --help
+    logcue-ci --help
+
 ## What changed since the last build?
 
 Use both Python files from the same release. No installation, account or network access is needed to analyze logs.
