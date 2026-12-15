@@ -1,5 +1,7 @@
 # Logcue · 本地构建日志对比
 
+[用中文或英文反馈问题](https://github.com/zhouzhidong3-hash/logcue-local/issues/new?template=report.yml)。反馈内容会公开，请使用合成示例，去掉私人文件、路径和账号信息。
+
 在 Python 3.10 及以上版本运行，无需第三方包。请把同一版本的 logcue.py 和 logcue_ci.py 放在一起。
 
 ## 多份日志合并

@@ -1,0 +1,43 @@
+name: Report an incorrect log summary
+description: Describe a grouping, decoding or line lookup problem using synthetic logs.
+body:
+- type: markdown
+  attributes:
+    value: '**Public report · 公开反馈**
+
+
+      Do not paste production logs, secrets, URLs, tokens, local paths or private build reports.
+
+
+      中文或英文均可。请用合成示例，勿提交任何私人资料。'
+- type: dropdown
+  id: area
+  attributes:
+    label: Area / 问题类型
+    options:
+    - Missing or extra matches
+    - Grouping across builds
+    - Encoding
+    - Line lookup or digest
+    - Installation or other
+  validations:
+    required: true
+- type: input
+  id: environment
+  attributes:
+    label: Environment / 环境
+    description: Python, OS, shell and Logcue version
+- type: textarea
+  id: example
+  attributes:
+    label: Steps or minimal example / 复现步骤
+    description: Use made-up input such as error C123. Give the baseline and current lines, encoding and flags.
+      Replace all real identifiers.
+  validations:
+    required: true
+- type: textarea
+  id: observed
+  attributes:
+    label: Expected and actual results / 预期与实际结果
+  validations:
+    required: true

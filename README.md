@@ -1,5 +1,7 @@
 # Logcue
 
+[Report a problem](https://github.com/zhouzhidong3-hash/logcue-local/issues/new?template=report.yml) · English or 中文. Do not paste production logs, secrets, URLs, tokens, local paths or private build reports.
+
 Find a failure in a long build log, then show the surrounding lines only if the file still matches the original SHA-256. Runs locally with Python 3.10+ and the standard library.
 
 [中文说明](README.zh-CN.md) · [Test runs](../../actions/workflows/tests.yml)
