@@ -2,6 +2,43 @@
 
 Find a failure in a long build log, then show the surrounding lines only if the file still matches the original SHA-256. Runs locally with Python 3.10+ and the standard library.
 
+[中文说明](README.zh-CN.md) · [Test runs](../../actions/workflows/tests.yml)
+
+## What changed since the last build?
+
+Use both Python files from the same release. No installation, account or network access is needed to analyze logs.
+
+    python logcue_ci.py linux.log windows.log --baseline last-linux.log --baseline last-windows.log --markdown
+    python logcue_ci.py linux.log windows.log --baseline last-linux.log --baseline last-windows.log -o local.json
+
+For example, if both current logs contain the same new compiler error, the Markdown summary shows one row:
+
+| Change | Category | Previous | Current | First occurrence |
+| --- | --- | ---: | ---: | --- |
+| new | compiler | 0 | 2 | File 1, line 17 |
+
+File 1 is linux.log. To read the original context locally in PowerShell:
+
+    $r = Get-Content -Raw local.json | ConvertFrom-Json
+    $hit = $r.rows[0]
+    $paths = @("linux.log", "windows.log")
+    python logcue.py $paths[$hit.file-1] --line $hit.line --expect-sha256 $r.files[$hit.file-1].sha256
+
+For GitHub Actions, after your build step has saved the logs, add this step. Keep your build's exit status intact.
+
+~~~yaml
+- name: Summarize logs
+  if: always()
+  shell: bash
+  run: python logcue_ci.py linux.log windows.log --markdown >> "$GITHUB_STEP_SUMMARY"
+~~~
+
+* Matching lines are grouped across inputs after stripping outer whitespace, ANSI colors and leading ISO UTC timestamps. Numbers, paths and case still matter. Successful standard Rust summaries are excluded. Categories are hints.
+* Without a baseline, groups are marked observed. With one, counts are compared across all files together. Absent groups are counted but have no current row. Compare equivalent jobs. Repeat --baseline for each reference file.
+* By default the first 20 groups appear, prioritizing new groups. --limit changes that number. --max-groups caps distinct groups per side (default 50000). Overflow stops with exit 2. Input must decode strictly as UTF-8, gb18030 or cp1252.
+* Exit 0 reports results. --fail-on-new requires a baseline and exits 1 for new groups only. Usage, read, decode and output failures exit 2. These are keyword matches, not proof that the build failed.
+* Comparison Markdown omits excerpts, paths and hashes. JSON includes file digests for verification. Counts and categories can still be sensitive. Shell tracing and argument errors may expose paths. The single-file command below does include excerpts by default.
+
 ## Quick start
 
 Run from this directory. Replace build.log with a local LF or CRLF text log.
