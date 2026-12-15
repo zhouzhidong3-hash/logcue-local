@@ -52,3 +52,26 @@ class LogTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 2)
             self.assertEqual(proc.stdout, b"")
         self.assertEqual(self.path.read_bytes(), self.raw)
+
+    def test_clean_rust_is_opt_in(self):
+        clean = "test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 4 filtered out; finished in 0.01s"
+        lines = [clean, clean.replace("0 failed", "10 failed"),
+                 clean + " fatal: write failed", clean.replace("ok.", "FAILED.")]
+        self.path.write_bytes(("\r\n".join(lines)).encode())
+        original = scan(self.path)
+        filtered = scan(self.path, skip_clean_rust=True)
+        self.assertEqual(original["keyword_lines"], 4)
+        self.assertEqual(filtered["skipped_clean_rust"], 1)
+        self.assertEqual([x["line"] for x in filtered["first"]], [2, 3, 4])
+        self.assertEqual(original["tail"], filtered["tail"])
+        self.assertEqual(original["sha256"], filtered["sha256"])
+        self.assertEqual(scan(self.path, skip_clean_rust=True, line=1)["context"][0]["text"], clean)
+
+    def test_rust_cli_counts(self):
+        import json
+        self.path.write_bytes(b"test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out\n")
+        data = json.loads(subprocess.check_output(
+            [sys.executable, "logcue.py", str(self.path), "--skip-clean-rust", "--counts-only"]))
+        self.assertEqual(data["keyword_lines"], 0)
+        self.assertEqual(data["skipped_clean_rust"], 1)
+        self.assertNotIn("tail", data)

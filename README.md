@@ -18,6 +18,14 @@ For a verified second look in PowerShell, reuse the first matched line and diges
 
 A changed file returns exit code 2 before emitting a report. Output files must be new. Use -o for UTF-8 JSON on systems where shell redirection changes the encoding.
 
+## Rust test logs
+
+A successful Rust test suite prints "0 failed". To keep those lines from filling the first matches, run
+
+    python logcue.py cargo.log --skip-clean-rust --tail 0
+
+This option excludes only full lines matching the standard successful Rust test summary with zero failures. It reports the number excluded in `skipped_clean_rust`. Mixed lines, including summaries followed by errors, still count. Original line numbers, digest, tail and context remain available. Colored or prefixed summaries may still match. Default behavior is unchanged.
+
 ## Reading results
 
 - keyword_lines counts lines containing English or Chinese error markers. A line such as "0 errors" can match. Check the original build exit status.
